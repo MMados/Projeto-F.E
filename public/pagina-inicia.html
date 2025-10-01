@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Salottiano</title>
+  <link rel="stylesheet" href="pagina-inicia.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  
+</head>
+
+<body>
+
+  <div class="fundo"></div>
+
+  <div class="top-words">
+    <div class="linhaEsquerda "></div>
+    <div class="salotti"><img src="Projeto (2).png" alt=""></div>
+    <div class="linhaDireita">
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="top-section">
+      <div class="greeting">
+        <p>OLÁ,</p>
+        <h1>SALOTTIANO!</h1>
+      </div>
+      <div class="separator"></div>
+      <div class="logo">
+        <img src="logo.png" alt="Logo" />
+      </div>
+    </div>
+    <div class="bottom-section">
+      <div class="buttons">
+        <a href="cliente.html" class="btn">
+    CLIENTE <span class="arrow">→</span>
+  </a>
+
+  <!-- verifica o token e direciona pro login -->
+  <a href="#" class="btn"
+     onclick="location.href='conversor.html';">
+    BANCO <span class="arrow">→</span>
+  </a>
+
+  <!-- Mesma coisa que o de cima, mas pro caixa -->
+  <a href="#" class="btn"
+     onclick="location.href='vendedor.html';">
+    CAIXA <span class="arrow">→</span>
+  </a>
+      </div>
+    </div>
+  </div>
+
+<script>
+    // Função de redirecionamento genérica, só pra um teste que eu tava fazendo
+    function goTo(page) {
+      console.log('>> redirecionando para', page);
+      window.location.href = page;
+    }
+    // Botão do CLIENTE
+    document.getElementById('link-cliente').addEventListener('click', () => {
+      goTo('cliente.html');
+    });
+
+    // Botão do BANCO
+    document.getElementById('link-banco').addEventListener('click', () => {
+      goTo('conversor.html');
+    });
+
+    // Botão do CAIXA
+    document.getElementById('link-caixa').addEventListener('click', () => {
+      goTo('vendedor.html');
+    });
+  </script>
+
+
+
+
+
+</body>
+
+</html>

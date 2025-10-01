@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cliente</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Abril+Fatface&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="cliente.css">
+
+</head>
+
+<body>
+  <div class="fundo"></div>
+
+
+  <div class="top-words">
+    <div class="linhaEsquerda "></div>
+    <div class="salotti"><img src="Projeto (2).png" alt=""></div>
+    <div class="linhaDireita">
+    </div>
+  </div>
+
+  <main class="container">
+    <img width="100" class="img" height="100" src="imagemmao.png" alt="handshake--v1" id="icone"/>
+    <h2>CLIENTE</h2>
+
+    <input type="text" class="input-field" placeholder="Código Comando..." />
+     <div>Valor da comanda: <span class="total-value">0.00 $C</span></div>
+
+    
+    <div class="total-container">
+      <h2></h2>
+    </div>
+
+    <button class="btn">Verificar</button>
+  </main>
+
+<script>
+  //popup
+function mostrarPopup(mensagem) {
+    const overlay = document.createElement("div");
+    overlay.style.position = "fixed";
+    overlay.style.top = 0;
+    overlay.style.left = 0;
+    overlay.style.width = "100%";
+    overlay.style.height = "100%";
+    overlay.style.backgroundColor = "rgba(0, 0, 0, 0.6)";
+    overlay.style.display = "flex";
+    overlay.style.alignItems = "center";
+    overlay.style.justifyContent = "center";
+    overlay.style.zIndex = "999";
+
+    const box = document.createElement("div");
+    box.style.background = "#fff";
+    box.style.padding = "30px";
+    box.style.borderRadius = "20px";
+    box.style.boxShadow = "0 0 15px rgba(0,0,0,0.4)";
+    box.style.textAlign = "center";
+    box.style.maxWidth = "300px";
+    box.style.fontFamily = "JetBrains Mono, Arial, sans-serif";
+
+    const texto = document.createElement("p");
+    texto.innerText = mensagem;
+    texto.style.fontSize = "16px";
+    texto.style.marginBottom = "20px";
+
+    const botao = document.createElement("button");
+    botao.innerText = "OK";
+    botao.style.padding = "10px 20px";
+    botao.style.background = "#222d38";
+    botao.style.color = "#fff";
+    botao.style.border = "none";
+    botao.style.borderRadius = "10px";
+    botao.style.cursor = "pointer";
+
+    botao.onclick = () => document.body.removeChild(overlay);
+
+    box.appendChild(texto);
+    box.appendChild(botao);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+  //popup
+
+      document.querySelector('.btn').addEventListener('click', async () => {
+        const code = document.querySelector('.input-field').value;
+        const res = await fetch('/api/comanda/balance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo: code })
+        });
+        if (!res.ok){
+          mostrarPopup("❌ Comanda não encontrada");
+          return;
+        }
+        const { saldo } = await res.json();
+        mostrarPopup("✅ Saldo: " + saldo.toFixed(2) + " $C");
+        document.querySelector('.total-value').innerText = saldo.toFixed(2) + ' $C';
+      });
+
+      document.getElementById('btn-voltar').addEventListener('click', () => {
+        window.location.href = 'pagina-inicia.html';
+      });
+    </script>
+
+
+
+</body>
+</html>

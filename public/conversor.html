@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor de Salotticoins</title>
+  <link rel="stylesheet" href="conversor.css">
+  <style>
+    .wrap { max-width: 520px; margin: 40px auto; padding: 20px; }
+    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .row input { flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid #ccc; }
+    .row button { padding: 12px 14px; border-radius: 12px; border: 0; cursor: pointer; }
+    .muted { color: #666; font-size: 13px; }
+    .saldo { font-weight: 700; margin-top: 8px; }
+    #msg { margin-top: 10px; font-size: 14px; white-space: pre-line; }
+  </style>
+</head>
+
+<body>
+  
+  <div class="fundo"></div>
+
+  <div class="top-words">
+    <div class="linhaEsquerda "></div>
+    <div class="salotti"><img src="Projeto (2).png" alt=""></div>
+    <div class="linhaDireita">
+    </div>
+  </div>
+
+
+  <div class="container">
+    <h1>CONVERSOR<br>DE<br>SALOTTICOINS</h1>
+    <input type="text" id="codigo" placeholder="Código Comanda..." />
+    <input type="number" id="valor" placeholder="Valor de Depósito..." />
+    <input type="password" id="senha-operacao" placeholder="Digite a senha" />
+    <button id="btn-validar">Validar Comanda</button>
+  </div>
+  
+
+  <script>
+// simplesmente pro popup ficar bonitinho
+function mostrarPopup(mensagem) {
+    const overlay = document.createElement("div");
+    overlay.style.position = "fixed";
+    overlay.style.top = 0;
+    overlay.style.left = 0;
+    overlay.style.width = "100%";
+    overlay.style.height = "100%";
+    overlay.style.backgroundColor = "rgba(0, 0, 0, 0.6)";
+    overlay.style.display = "flex";
+    overlay.style.alignItems = "center";
+    overlay.style.justifyContent = "center";
+    overlay.style.zIndex = "999";
+
+    const box = document.createElement("div");
+    box.style.background = "#fff";
+    box.style.padding = "30px";
+    box.style.borderRadius = "20px";
+    box.style.boxShadow = "0 0 15px rgba(0,0,0,0.4)";
+    box.style.textAlign = "center";
+    box.style.maxWidth = "300px";
+    box.style.fontFamily = "JetBrains Mono, Arial, sans-serif";
+
+    const texto = document.createElement("p");
+    texto.innerText = mensagem;
+    texto.style.fontSize = "16px";
+    texto.style.marginBottom = "20px";
+
+    const botao = document.createElement("button");
+    botao.innerText = "OK";
+    botao.style.padding = "10px 20px";
+    botao.style.background = "#222d38";
+    botao.style.color = "#fff";
+    botao.style.border = "none";
+    botao.style.borderRadius = "10px";
+    botao.style.cursor = "pointer";
+
+    botao.onclick = () => document.body.removeChild(overlay);
+
+    box.appendChild(texto);
+    box.appendChild(botao);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+//aqui acaba o popup bonitinho
+
+  // === JS mínimo e direto pro Conversor ===
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n).toFixed(2) + ' $C';
+
+  async function depositar() {
+    const codigo = $('codigo')?.value?.trim();
+    const valor  = $('valor')?.value;
+    const senha  = $('senha-operacao')?.value || $('senha')?.value || ''; // cobre ambos ids
+    if (!codigo || !valor) {
+      mostrarPopup('❌Preencha código e valor (> 0).');
+      return;
+    }
+    try {
+      const res = await fetch('/api/comanda/deposit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo, valor, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Falha no depósito');
+      mostrarPopup(`✅ Depósito ok! Novo saldo: ${fmt(data.saldo)}`);
+      const total = document.querySelector('.total-value');
+      if (total) total.innerText = fmt(data.saldo);
+      if ($('valor')) $('valor').value = '';
+      if ($('senha-operacao')) $('senha-operacao').value = '';
+      if ($('senha')) $('senha').value = '';
+    } catch (e) {
+      mostrarPopup('❌Erro: ' + e.message);
+    }
+  }
+
+  async function consultarSaldo() {
+    const codigo = $('codigo')?.value?.trim();
+    if (!codigo) {
+      mostrarPopup('❌Informe o código da comanda.');
+      return;
+    }
+    try {
+      const res = await fetch('/api/comanda/balance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '❌Falha ao consultar saldo');
+      mostrarPopup('Saldo atual: ' + fmt(data.saldo));
+      const total = document.querySelector('.total-value');
+      if (total) total.innerText = fmt(data.saldo);
+    } catch (e) {
+      mostrarPopup('❌Erro: ' + e.message);
+    }
+  }
+
+  // ligações dos botões (evita duplicar listeners)
+  document.addEventListener('DOMContentLoaded', () => {
+    const btnValidar = document.getElementById('btn-validar');
+    const btnSaldo   = document.getElementById('btn-saldo');
+    const btnVoltar  = document.getElementById('btn-voltar');
+
+    if (btnValidar) btnValidar.addEventListener('click', depositar);
+    if (btnSaldo)   btnSaldo.addEventListener('click', consultarSaldo);
+    if (btnVoltar)  btnVoltar.addEventListener('click', () => {
+      window.location.href = 'pagina-inicia.html';
+    });
+  });
+</script>
+
+</body>
+
+</html>

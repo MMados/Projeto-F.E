@@ -1,0 +1,34 @@
+GUIA RÁPIDO
+
+1) Instale o MySQL Community (via MySQL Installer) e defina uma senha para o usuario root.
+   - Deixe a porta padrao 3306 marcada.
+   - Ao final, o servico "MySQL" deve estar rodando.
+
+2) Configure o banco e usuario automaticamente:
+   - Abra o Explorador na pasta do projeto.
+   - Entre em "scripts" e de um duplo clique em: setup-mysql.bat
+   - Vai pedir a senha do usuario root. Digite e confirme.
+   - Isso cria o banco "salotti", o usuario "salotti" com senha "senha123" e as permissoes.
+
+   Obs.: se o mysql.exe nao estiver no caminho padrao, edite a variavel MYSQLBIN no .bat.
+
+3) Arquivo .env (ja incluso):
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_USER=salotti
+   DB_PASS=senha123
+   DB_NAME=salotti
+
+4) Iniciar o servidor:
+   - Volte para a raiz do projeto e execute: start.bat
+   - Ao iniciar, o app cria as tabelas automaticamente e mostra "Server rodando..."
+
+5) Teste rapido:
+   - Acesse http://localhost:3000
+   - Use as telas de Banco/Caixa. A senha de operacao padrao e "1234".
+   - Voce pode mudar a senha depois (ver README_MIGRACAO.txt).
+
+Se der erro de conexao (ECONNREFUSED):
+- Confirme que o servico MySQL esta iniciado (services.msc).
+- Confirme a porta 3306. Se for 3307, edite DB_PORT no .env e no setup-mysql.bat (parametro -P).
+- Rode "Test-NetConnection 127.0.0.1 -Port 3306" no PowerShell para testar a porta.
